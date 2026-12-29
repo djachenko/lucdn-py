@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lucdn"
+version = "0.0.0"
+description = "Publish JSON from a local Git data checkout"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Igor Djachenko" }]
+requires-python = ">=3.11"
+dependencies = ["typer>=0.12"]
+
+[project.scripts]
+lucdn = "lucdn.cli:app"
+
+[project.optional-dependencies]
+test = [
+    "justkitten[testing] >= 0.9.0",
+    "pytest >= 9.1",
+    "ruff >= 0.15, < 0.16",
+    "mypy >= 2.2",
+]
+release = ["build >= 1.5", "python-semantic-release >= 10.6", "uv >= 0.12"]
+
+[project.urls]
+Homepage = "https://github.com/djachenko/lucdn-py"
+Source = "https://github.com/djachenko/lucdn-py"
+Documentation = "https://github.com/djachenko/lucdn-py#readme"
+Issues = "https://github.com/djachenko/lucdn-py/issues"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/lucdn/**/*.py",
+    "/tests/**/*.py",
+    "/README.md",
+    "/pyproject.toml",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lucdn"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p justkitten.testing"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "COM", "DTZ", "BLE", "ANN", "RUF"]
+ignore = ["ANN401", "C416", "C420", "COM819"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]
+
+[tool.mypy]
+strict = true
+
+[tool.semantic_release]
+build_command = "uv lock"
+assets = ["uv.lock"]
+version_toml = ["pyproject.toml:project.version"]
+tag_format = "v{version}"
+branch = "master"
+commit_message = "chore(release): v{version} [skip ci]"
+major_on_zero = false
+allow_zero_version = true
